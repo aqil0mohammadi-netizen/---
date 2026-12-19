@@ -42,142 +42,211 @@ jobs:
           <head>
           <meta charset="utf-8">
           <title>المصحف</title>
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <meta name="theme-color" content="#1f3a34">
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600&display=swap">
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
           <style>
           @font-face{font-family:'Amiri Quran';src:url('fonts/AmiriQuran-Regular.ttf');font-display:swap}
-          :root{--bg:#f3efe4;--panel:#fbf8f0;--ink:#1d2623;--muted:#6b756f;--line:#d9d2bf;--accent:#1f5c4d;--gold:#a8832f}
-          @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121a18;--panel:#1a2421;--ink:#ece6d6;--muted:#97a39c;--line:#2d3a36;--accent:#6fc2a8;--gold:#d3b15c}}
-          :root[data-theme=dark]{--bg:#121a18;--panel:#1a2421;--ink:#ece6d6;--muted:#97a39c;--line:#2d3a36;--accent:#6fc2a8;--gold:#d3b15c}
+          :root{--bg:#efe9d8;--pg:#fbf7ea;--ink:#1d2623;--mut:#6b756f;--ln:#d9d2bf;--ac:#1f5c4d;--gd:#a8832f;--hm:#1f3a34;--fs:1.7rem}
+          :root[data-theme=dark]{--bg:#121a18;--pg:#1a2421;--ink:#ece6d6;--mut:#97a39c;--ln:#2d3a36;--ac:#6fc2a8;--gd:#d3b15c;--hm:#0c1311}
           *{box-sizing:border-box}
-          html,body{margin:0}
-          body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;min-height:100%}
-          header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:.5rem;align-items:center;padding:.6rem .8rem}
-          header h1{font-size:1.1rem;margin:0;color:var(--accent);flex:1}
-          button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.4rem .7rem;cursor:pointer}
-          button:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
-          main{max-width:46rem;margin:0 auto;padding:1rem}
-          .bar{display:flex;gap:.5rem;margin-bottom:1rem}
-          .bar select{flex:1;min-width:0}
-          .title{text-align:center;font-family:'Amiri Quran',serif;font-size:2rem;color:var(--gold);margin:1.2rem 0;border-block:1px solid var(--line);padding:.6rem}
-          .page{font-family:'Amiri Quran','Traditional Arabic',serif;font-size:var(--fs,1.7rem);line-height:2.5;text-align:justify;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.4rem}
-          .ayah{cursor:pointer;border-radius:6px}
-          .ayah:hover,.ayah.sel{background:color-mix(in srgb,var(--gold) 18%,transparent)}
-          .num{color:var(--gold);font-size:.8em;margin-inline:.25rem}
-          .nav{display:flex;justify-content:space-between;margin-top:1rem}
-          .msg{text-align:center;color:var(--muted);padding:2rem}
-          #play{display:none}
+          html,body{margin:0;height:100%}
+          body{background:var(--bg);color:var(--ink);font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
+          .v{display:none;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top)}
+          .v.on{display:flex}
+          .hd{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;background:var(--pg);border-bottom:1px solid var(--ln)}
+          .hd h1{flex:1;margin:0;font-size:1.05rem;color:var(--ac)}
+          button,select{font:inherit;color:var(--ink)}
+          .ic{font-size:1.3rem;background:none;border:1px solid var(--ln);border-radius:10px;width:2.6rem;height:2.6rem;cursor:pointer}
+          #home{background:var(--hm);align-items:center;justify-content:center;position:relative}
+          .hg{position:absolute;top:calc(.8rem + env(safe-area-inset-top));left:.8rem;color:#f3ecd7;border-color:#46635a}
+          .big{font-family:'Amiri Quran',serif;font-size:2.6rem;padding:1.2rem 3.5rem;background:#f3ecd7;color:#1f3a34;border:3px double #a8832f;border-radius:14px;cursor:pointer}
+          #sl{list-style:none;margin:0;padding:.6rem;overflow:auto;flex:1}
+          .si{display:flex;align-items:center;gap:.8rem;width:100%;text-align:start;background:var(--pg);border:1px solid var(--ln);border-radius:10px;padding:.7rem .9rem;margin-bottom:.5rem;cursor:pointer}
+          .sn{width:2.3rem;height:2.3rem;border:1px solid var(--gd);color:var(--gd);border-radius:50%;display:grid;place-items:center;font-size:.85rem;flex:none}
+          .sa{font-family:'Amiri Quran',serif;font-size:1.4rem;flex:1}
+          .sm{color:var(--mut);font-size:.8rem;text-align:end}
+          #pgw{flex:1;overflow:auto;padding:.8rem}
+          .book{max-width:42rem;margin:0 auto;min-height:100%;background:var(--pg);border:2px solid var(--gd);outline:1px solid var(--gd);outline-offset:-8px;border-radius:6px;padding:1.6rem 1.4rem 1rem;font-family:'Amiri Quran','Traditional Arabic',serif;font-size:var(--fs);line-height:2.4;text-align:justify}
+          .sh{text-align:center;border:1px solid var(--gd);color:var(--gd);margin:.6rem 0;font-size:1.1em;line-height:2}
+          .bs{text-align:center}
+          .ay{cursor:pointer;border-radius:6px}
+          .ay.pl{background:color-mix(in srgb,var(--gd) 28%,transparent)}
+          .nm{color:var(--gd);font-size:.75em;margin-inline:.2rem}
+          .pn{text-align:center;color:var(--gd);font-size:.9rem;margin-top:1rem;line-height:1}
+          .ft{display:flex;gap:.5rem;justify-content:center;padding:.6rem;background:var(--pg);border-top:1px solid var(--ln);padding-bottom:calc(.6rem + env(safe-area-inset-bottom))}
+          .pb{padding:.5rem .9rem;border-radius:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer}
+          .pb.ac{background:var(--ac);color:var(--pg);border-color:var(--ac)}
+          .fm{padding:1rem;overflow:auto;flex:1;width:100%;max-width:36rem;margin:0 auto}
+          .row{background:var(--pg);border:1px solid var(--ln);border-radius:12px;padding:.9rem;margin-bottom:.8rem}
+          .lb{display:block;margin-bottom:.5rem;font-weight:600}
+          select{width:100%;padding:.55rem;border-radius:8px;border:1px solid var(--ln);background:var(--bg)}
+          .sw{display:flex;justify-content:space-between;align-items:center}
+          .sw input{width:1.6rem;height:1.6rem;accent-color:var(--ac)}
+          .sz{display:flex;align-items:center;gap:.6rem}
+          .sz input{flex:1;accent-color:var(--ac)}
+          #pv{font-family:'Amiri Quran',serif;text-align:center;font-size:var(--fs);margin-top:.5rem}
+          .row .pb{margin-top:.6rem;margin-inline-end:.4rem}
+          #dm{color:var(--mut);font-size:.9rem;margin-top:.5rem}
           </style>
           </head>
           <body>
-          <header>
-            <h1>المصحف</h1>
-            <button id="smaller" aria-label="تصغير الخط">أ-</button>
-            <button id="bigger" aria-label="تكبير الخط">أ+</button>
-            <button id="theme" aria-label="تبديل الوضع">◐</button>
-          </header>
-          <main>
-            <div class="bar">
-              <select id="surah" aria-label="السورة"></select>
-              <select id="reciter" aria-label="القارئ">
-                <option value="ar.alafasy">مشاري العفاسي</option>
-                <option value="ar.abdulbasitmurattal">عبد الباسط (مرتل)</option>
-                <option value="ar.husary">محمود الحصري</option>
-                <option value="ar.minshawi">المنشاوي</option>
-              </select>
+          <section id="home" class="v">
+            <button class="ic hg" onclick="go('set')" aria-label="⚙">⚙</button>
+            <button class="big" onclick="go('list')" data-i="app"></button>
+          </section>
+
+          <section id="list" class="v">
+            <div class="hd"><button class="ic" onclick="back()">›</button><h1 data-i="surahs"></h1><button class="ic" onclick="go('set')">⚙</button></div>
+            <ul id="sl"></ul>
+          </section>
+
+          <section id="read" class="v">
+            <div class="hd"><button class="ic" onclick="back()">›</button><h1 id="rt"></h1><button class="ic" onclick="go('set')">⚙</button></div>
+            <div id="pgw"><div id="pg" class="book"></div></div>
+            <div class="ft">
+              <button class="pb" onclick="flip(-1)">›</button>
+              <button class="pb" id="bp" onclick="playBtn()">▶&#xFE0E; <span data-i="play"></span></button>
+              <button class="pb" onclick="audio.pause()">❚❚ <span data-i="pause"></span></button>
+              <button class="pb" onclick="flip(1)">‹</button>
             </div>
-            <div id="out" class="msg">جارٍ التحميل…</div>
-            <div class="nav">
-              <button id="next">السورة التالية</button>
-              <button id="prev">السورة السابقة</button>
+          </section>
+
+          <section id="set" class="v">
+            <div class="hd"><button class="ic" onclick="back()">›</button><h1 data-i="settings"></h1></div>
+            <div class="fm">
+              <div class="row"><span class="lb" data-i="lang"></span>
+                <select id="lang"><option value="ar">العربية</option><option value="fa">فارسی</option></select></div>
+              <div class="row sw"><span class="lb" style="margin:0" data-i="dark"></span><input type="checkbox" id="dk"></div>
+              <div class="row"><span class="lb" data-i="size"></span>
+                <div class="sz"><span style="font-size:.9rem">أ</span><input type="range" id="fs" min="1.1" max="3" step="0.05"><span style="font-size:1.7rem">أ</span></div>
+                <div id="pv">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>
+              <div class="row"><span class="lb" data-i="reciter"></span><select id="rc"></select></div>
+              <div class="row"><span class="lb" data-i="dl"></span>
+                <select id="ds"></select>
+                <button class="pb ac" id="db" onclick="dl()" data-i="dlbtn"></button>
+                <button class="pb" onclick="delDl()" data-i="del"></button>
+                <div id="dm"></div></div>
             </div>
-            <audio id="audio" preload="none"></audio>
-          </main>
+          </section>
+
           <script>
-          const API='https://api.alquran.cloud/v1';
-          // نسخة احتياطية تعمل بدون إنترنت
-          const FALLBACK={number:1,name:'سُورَةُ ٱلْفَاتِحَةِ',numberOfAyahs:7,ayahs:[
-          {numberInSurah:1,text:'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'},
-          {numberInSurah:2,text:'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ'},
-          {numberInSurah:3,text:'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'},
-          {numberInSurah:4,text:'مَٰلِكِ يَوْمِ ٱلدِّينِ'},
-          {numberInSurah:5,text:'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ'},
-          {numberInSurah:6,text:'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ'},
-          {numberInSurah:7,text:'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ'}]};
-          const $=id=>document.getElementById(id);
-          const sel=$('surah'),out=$('out'),audio=$('audio');
-          let current=+localStorage.getItem('surah')||1, size=+localStorage.getItem('fs')||1.7, playing=null;
-          const toAr=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-          function setSize(){document.documentElement.style.setProperty('--fs',size+'rem');localStorage.setItem('fs',size)}
-          let DB=null;
-          async function getDB(){
-            if(DB)return DB;
-            try{const r=await fetch('quran.json');if(r.ok)DB=(await r.json()).data.surahs}catch{}
-            return DB;
+          const $=id=>document.getElementById(id),R=document.documentElement,ls=localStorage,N=604,CN='quran-audio';
+          const T={
+          ar:{app:'المصحف',surahs:'فهرس السور',settings:'الإعدادات',lang:'اللغة',dark:'الوضع الليلي',size:'حجم الخط',reciter:'القارئ',dl:'تحميل صوت القارئ للاستماع بدون إنترنت',dlbtn:'تحميل',del:'حذف التنزيلات',all:'القرآن كاملاً (حجم كبير)',play:'تشغيل',pause:'إيقاف',page:'صفحة',ayat:'آية',done:'تم التحميل',err:'تعذّر التحميل، تحقق من الإنترنت',deld:'تم الحذف'},
+          fa:{app:'مصحف',surahs:'فهرست سوره‌ها',settings:'تنظیمات',lang:'زبان',dark:'حالت شب',size:'اندازه قلم',reciter:'قاری',dl:'دانلود صوت قاری برای شنیدن بدون اینترنت',dlbtn:'دانلود',del:'حذف دانلودها',all:'کل قرآن (حجم زیاد)',play:'پخش',pause:'توقف',page:'صفحه',ayat:'آیه',done:'دانلود شد',err:'دانلود ناموفق بود، اینترنت را بررسی کنید',deld:'حذف شد'}};
+          const REC={'ar.alafasy':['مشاري العفاسي',128],'ar.husary':['محمود خليل الحصري',128],'ar.minshawi':['محمد صديق المنشاوي',128]};
+          const D={ar:'٠١٢٣٤٥٦٧٨٩',fa:'۰۱۲۳۴۵۶۷۸۹'};
+          const BISM='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',DIA=/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+          let lang=ls.lang||'ar',rec=ls.rec||'ar.alafasy',cur=+ls.page||1,idx=-1,blob=null,A=[],P={},S=[];
+          const audio=new Audio();
+          const num=n=>String(n).replace(/\d/g,d=>D[lang][d]),t=k=>T[lang][k],short=n=>n.replace(/^\S+\s+/,'');
+          const aurl=g=>`https://cdn.islamic.network/quran/audio/${REC[rec][1]}/${rec}/${g}.mp3`;
+
+          function go(h){location.hash=h}
+          function back(){history.length>1?history.back():go('home')}
+          function route(){
+            const h=(location.hash||'#home').slice(1),id=['home','list','read','set'].includes(h)?h:'home';
+            document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===id));
+            if(id==='read')showPage(cur);
           }
-          async function loadList(){
-            await getDB();
-            if(DB){
-              sel.innerHTML=DB.map(s=>`<option value="${s.number}">${toAr(s.number)}. ${s.name.replace('سُورَةُ ','')}</option>`).join('');
-              sel.value=current;return;
+          addEventListener('hashchange',route);
+
+          function buildList(){
+            $('sl').innerHTML=S.map(s=>`<li><button class="si" onclick="openSurah(${s.n})"><span class="sn">${num(s.n)}</span><span class="sa">${short(s.name)}</span><span class="sm">${num(s.c)} ${t('ayat')}<br>${t('page')} ${num(s.p)}</span></button></li>`).join('');
+            const d=$('ds'),v=d.value||'0';
+            d.innerHTML=`<option value="0">${t('all')}</option>`+S.map(s=>`<option value="${s.n}">${num(s.n)}. ${short(s.name)}</option>`).join('');
+            d.value=v;
+          }
+          function openSurah(n){cur=S[n-1].p;go('read')}
+
+          function showPage(p){
+            if(!P[p])return;
+            cur=p;ls.page=p;
+            let h='';
+            for(const i of P[p]){
+              const a=A[i];let x=a.t;
+              if(a.n===1&&a.s!==1&&a.s!==9){
+                if(x.replace(DIA,'').startsWith('بسم '))x=x.split(' ').slice(4).join(' ');
+                h+=`<div class="sh">${a.sn}</div><div class="bs">${BISM}</div>`;
+              }else if(a.n===1)h+=`<div class="sh">${a.sn}</div>`;
+              h+=`<span class="ay${i===idx&&!audio.paused?' pl':''}" data-i="${i}">${x}<span class="nm">﴿${num(a.n)}﴾</span></span> `;
             }
-            try{
-              const r=await (await fetch(API+'/surah')).json();
-              sel.innerHTML=r.data.map(s=>`<option value="${s.number}">${toAr(s.number)}. ${s.name.replace('سُورَةُ ','')}</option>`).join('');
-            }catch{
-              sel.innerHTML='<option value="1">١. الفاتحة</option>';
-            }
-            sel.value=current;
+            $('pg').innerHTML=h+`<div class="pn">${num(p)}</div>`;
+            $('pgw').scrollTop=0;
+            $('rt').textContent=`${short(A[P[p][0]].sn)} — ${t('page')} ${num(p)}`;
           }
-          async function loadSurah(n){
-            current=n;localStorage.setItem('surah',n);sel.value=n;
-            out.className='msg';out.textContent='جارٍ التحميل…';
-            let s;
-            try{
-              await getDB();
-              s=DB?DB[n-1]:(await (await fetch(`${API}/surah/${n}/quran-uthmani`)).json()).data;
-            }catch{
-              if(n!==1){out.textContent='تعذّر التحميل. تأكد من الاتصال بالإنترنت.';return}
-              s=FALLBACK;
-            }
-            const bism='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
-            let html=`<div class="title">${s.name}</div><div class="page">`;
-            s.ayahs.forEach((a,i)=>{
-              let t=a.text;
-              if(i===0&&n!==1&&n!==9&&t.startsWith('بِسْمِ')){t=t.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/,'');html+=`<div style="text-align:center">${bism}</div>`}
-              html+=`<span class="ayah" data-n="${a.numberInSurah}">${t}<span class="num">﴿${toAr(a.numberInSurah)}﴾</span></span> `;
-            });
-            out.className='';out.innerHTML=html+'</div>';
-            scrollTo({top:0});
+          function flip(d){showPage(Math.min(N,Math.max(1,cur+d)))}
+          $('pg').onclick=e=>{const el=e.target.closest('.ay');if(el)play(+el.dataset.i)};
+          let x0=null;
+          $('pgw').ontouchstart=e=>{x0=e.touches[0].clientX};
+          $('pgw').ontouchend=e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>70)flip(d>0?1:-1)};
+
+          function mark(){
+            document.querySelectorAll('.ay.pl').forEach(e=>e.classList.remove('pl'));
+            const e=document.querySelector(`.ay[data-i="${idx}"]`);
+            if(e){e.classList.add('pl');e.scrollIntoView({block:'center',behavior:'smooth'})}
           }
-          out.addEventListener('click',e=>{
-            const el=e.target.closest('.ayah');if(!el)return;
-            document.querySelectorAll('.ayah.sel').forEach(x=>x.classList.remove('sel'));
-            el.classList.add('sel');
-            playAyah(+el.dataset.n);
-          });
-          async function playAyah(n){
-            try{
-              const ed=$('reciter').value;
-              const r=await (await fetch(`${API}/ayah/${current}:${n}/${ed}`)).json();
-              audio.src=r.data.audio;audio.play();playing=n;
-            }catch{}
+          async function play(i){
+            idx=i;const a=A[i];
+            if(a.p!==cur)showPage(a.p);
+            mark();
+            const u=aurl(a.g);let s=u;
+            try{const m=await (await caches.open(CN)).match(u);if(m){if(blob)URL.revokeObjectURL(blob);blob=URL.createObjectURL(await m.blob());s=blob}}catch(e){}
+            if(idx!==i)return;
+            audio.src=s;
+            try{await audio.play()}catch(e){}
           }
-          audio.addEventListener('ended',()=>{
-            const nxt=document.querySelector(`.ayah[data-n="${playing+1}"]`);
-            if(nxt){document.querySelectorAll('.ayah.sel').forEach(x=>x.classList.remove('sel'));nxt.classList.add('sel');nxt.scrollIntoView({block:'center',behavior:'smooth'});playAyah(playing+1)}
-          });
-          sel.onchange=()=>loadSurah(+sel.value);
-          $('next').onclick=()=>loadSurah(Math.min(114,current+1));
-          $('prev').onclick=()=>loadSurah(Math.max(1,current-1));
-          $('bigger').onclick=()=>{size=Math.min(3,size+.15);setSize()};
-          $('smaller').onclick=()=>{size=Math.max(1.1,size-.15);setSize()};
-          $('theme').onclick=()=>{
-            const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-            d.dataset.theme=dark?'light':'dark';
-          };
-          setSize();loadList();loadSurah(current);
+          function playBtn(){
+            if(idx>=0&&audio.src&&audio.paused)audio.play();
+            else if(P[cur])play(P[cur][0]);
+          }
+          audio.onplay=()=>{$('bp').classList.add('ac');mark()};
+          audio.onpause=()=>$('bp').classList.remove('ac');
+          audio.onended=()=>{if(idx+1<A.length)play(idx+1)};
+
+          async function dl(){
+            const sn=+$('ds').value,L=sn?A.filter(a=>a.s===sn):A,m=$('dm');let k=0;
+            $('db').disabled=true;
+            try{
+              const c=await caches.open(CN);
+              for(const a of L){
+                const u=aurl(a.g);
+                if(!(await c.match(u))){const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)}
+                m.textContent=num(++k)+' / '+num(L.length);
+              }
+              m.textContent=t('done');
+            }catch(e){m.textContent=t('err')}
+            $('db').disabled=false;
+          }
+          async function delDl(){try{await caches.delete(CN)}catch(e){}$('dm').textContent=t('deld')}
+
+          function apply(){
+            R.lang=lang;document.title=t('app');
+            document.querySelectorAll('[data-i]').forEach(e=>{if(e.dataset.i in T.ar)e.textContent=t(e.dataset.i)});
+            $('lang').value=lang;buildList();
+            if(A.length&&$('read').classList.contains('on'))showPage(cur);
+          }
+          function theme(d){R.dataset.theme=d?'dark':'light';ls.dark=d?'1':'0';$('dk').checked=d}
+          function setFs(v){R.style.setProperty('--fs',v+'rem');ls.fs=v;$('fs').value=v}
+
+          $('lang').onchange=e=>{lang=e.target.value;ls.lang=lang;apply()};
+          $('dk').onchange=e=>theme(e.target.checked);
+          $('fs').oninput=e=>setFs(e.target.value);
+          $('rc').innerHTML=Object.entries(REC).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+          $('rc').value=rec;
+          $('rc').onchange=e=>{rec=e.target.value;ls.rec=rec};
+          theme(ls.dark!==undefined?ls.dark==='1':matchMedia('(prefers-color-scheme:dark)').matches);
+          setFs(+ls.fs||1.7);
+
+          (async()=>{
+            try{
+              const ss=(await (await fetch('quran.json')).json()).data.surahs;
+              ss.forEach(s=>{
+                S.push({n:s.number,name:s.name,c:s.ayahs.length,p:s.ayahs[0].page});
+                s.ayahs.forEach(a=>{const i=A.push({g:a.number,s:s.number,n:a.numberInSurah,t:a.text,p:a.page,sn:s.name})-1;(P[a.page]=P[a.page]||[]).push(i)});
+              });
+            }catch(e){}
+            apply();route();
+          })();
           </script>
           </body>
           </html>
@@ -185,7 +254,7 @@ jobs:
       - name: Download full Quran text
         run: |
           curl -fsSL https://api.alquran.cloud/v1/quran/quran-uthmani -o www/quran.json
-          node -e "const d=require('./www/quran.json').data.surahs;const n=d.reduce((a,s)=>a+s.ayahs.length,0);if(d.length!==114||n!==6236){console.error('Bad data',d.length,n);process.exit(1)}console.log('OK',d.length,n)"
+          node -e "const d=require('./www/quran.json').data.surahs;const n=d.reduce((a,s)=>a+s.ayahs.length,0);if(d.length!==114||n!==6236||!d[0].ayahs[0].page){console.error('Bad data',d.length,n);process.exit(1)}console.log('OK',d.length,n)"
       - name: Download Quran font
         run: curl -fsSL https://github.com/google/fonts/raw/main/ofl/amiriquran/AmiriQuran-Regular.ttf -o www/fonts/AmiriQuran-Regular.ttf || echo "font skipped"
       - run: npm install
