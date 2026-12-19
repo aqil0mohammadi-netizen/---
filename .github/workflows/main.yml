@@ -1,0 +1,32 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Download full Quran text
+        run: |
+          curl -fsSL https://api.alquran.cloud/v1/quran/quran-uthmani -o www/quran.json
+          node -e "const d=require('./www/quran.json').data.surahs;const n=d.reduce((a,s)=>a+s.ayahs.length,0);if(d.length!==114||n!==6236){console.error('Bad data',d.length,n);process.exit(1)}console.log('OK',d.length,n)"
+      - name: Download Quran font
+        run: |
+          mkdir -p www/fonts
+          curl -fsSL https://github.com/google/fonts/raw/main/ofl/amiriquran/AmiriQuran-Regular.ttf -o www/fonts/AmiriQuran-Regular.ttf || echo "font skipped"
+      - run: npm install
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mushaf-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
