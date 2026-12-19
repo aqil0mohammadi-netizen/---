@@ -54,6 +54,19 @@ jobs:
             }
           })();
           EOF
+          cat > fetch-jaleel.js <<'EOF'
+          const fs=require('fs');
+          (async()=>{
+            try{
+              const j=await (await fetch('https://mp3quran.net/api/v3/reciters?language=ar')).json();
+              const r=j.reciters.find(x=>/خالد/.test(x.name)&&/جليل|الجليل/.test(x.name));
+              if(!r)throw new Error('reciter not found');
+              const m=r.moshaf.find(x=>x.surah_total>=114)||r.moshaf[0];
+              fs.writeFileSync('www/jaleel.json',JSON.stringify({name:r.name,server:m.server,list:m.surah_list}));
+              console.log('found',r.name,m.server,m.surah_total);
+            }catch(e){console.log('jaleel not found:',e.message)}
+          })();
+          EOF
           cat > www/index.html <<'EOF'
           <!DOCTYPE html>
           <html lang="ar" dir="rtl">
@@ -187,6 +200,7 @@ jobs:
                 <div class="sz"><span style="font-size:.9rem">أ</span><input type="range" id="fs" min="1.1" max="3" step="0.05"><span style="font-size:1.7rem">أ</span></div>
                 <div id="pv">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>
               <div class="row"><span class="lb" data-i="font"></span><select id="ff"></select></div>
+              <div class="row sw"><span class="lb" style="margin:0" data-i="m15"></span><input type="checkbox" id="m15"></div>
               <div class="row"><span class="lb" data-i="reciter"></span><button class="rr" id="rc1" onclick="sheet(1)"></button></div>
               <div class="cr"><div data-i="mk"></div><div class="vr"></div></div>
             </div>
@@ -199,17 +213,23 @@ jobs:
           const VER='1.1';
           const $=id=>document.getElementById(id),R=document.documentElement,ls=localStorage,N=604,CN='quran-audio';
           const T={
-          ar:{app:'المصحف',surahs:'فهرس السور',settings:'الإعدادات',lang:'اللغة',dark:'الوضع الليلي',size:'حجم الخط',font:'نوع الخط',reciter:'القارئ',mk:'الصانع: عقيل محمدي',ver:'الإصدار',dlt:'تحميل الصوت',all:'القرآن كاملاً',delall:'حذف كل التنزيلات',page:'صفحة',ayat:'آية',done:'تم التحميل',err:'تعذّر التحميل، تحقق من الإنترنت',deld:'تم الحذف',busy:'يوجد تحميل جارٍ',noaud:'تعذّر تشغيل الصوت. تحقق من الإنترنت أو حمّل السورة',mb:'م.ب',kb:'ك.ب'},
-          fa:{app:'مصحف',surahs:'فهرست سوره‌ها',settings:'تنظیمات',lang:'زبان',dark:'حالت شب',size:'اندازه قلم',font:'نوع قلم',reciter:'قاری',mk:'سازنده: عقیل محمدی',ver:'نسخه',dlt:'دانلود صوت',all:'کل قرآن',delall:'حذف همه دانلودها',page:'صفحه',ayat:'آیه',done:'دانلود شد',err:'دانلود ناموفق بود، اینترنت را بررسی کنید',deld:'حذف شد',busy:'دانلود در حال انجام است',noaud:'پخش صوت ممکن نشد. اینترنت را بررسی کنید یا سوره را دانلود کنید',mb:'مگابایت',kb:'کیلوبایت'}};
+          ar:{app:'المصحف',surahs:'فهرس السور',settings:'الإعدادات',lang:'اللغة',dark:'الوضع الليلي',size:'حجم الخط',font:'نوع الخط',m15:'تقسيم الصفحات: 15 آية في كل صفحة',reciter:'القارئ',mk:'الصانع: عقيل محمدي',ver:'الإصدار',dlt:'تحميل الصوت',all:'القرآن كاملاً',delall:'حذف كل التنزيلات',page:'صفحة',ayat:'آية',done:'تم التحميل',err:'تعذّر التحميل، تحقق من الإنترنت',deld:'تم الحذف',busy:'يوجد تحميل جارٍ',noaud:'تعذّر تشغيل الصوت. تحقق من الإنترنت أو حمّل السورة',mb:'م.ب',kb:'ك.ب'},
+          fa:{app:'مصحف',surahs:'فهرست سوره‌ها',settings:'تنظیمات',lang:'زبان',dark:'حالت شب',size:'اندازه قلم',font:'نوع قلم',m15:'تقسیم صفحه‌ها: ۱۵ آیه در هر صفحه',reciter:'قاری',mk:'سازنده: عقیل محمدی',ver:'نسخه',dlt:'دانلود صوت',all:'کل قرآن',delall:'حذف همه دانلودها',page:'صفحه',ayat:'آیه',done:'دانلود شد',err:'دانلود ناموفق بود، اینترنت را بررسی کنید',deld:'حذف شد',busy:'دانلود در حال انجام است',noaud:'پخش صوت ممکن نشد. اینترنت را بررسی کنید یا سوره را دانلود کنید',mb:'مگابایت',kb:'کیلوبایت'}};
           const REC={'ar.alafasy':['مشاري العفاسي',128,'ع'],'ar.husary':['محمود خليل الحصري',128,'ح'],'ar.minshawi':['محمد صديق المنشاوي',128,'ش']};
           const FONTS={q:['أميري قرآن',"'Amiri Quran'"],a:['أميري',"'Amiri'"],s:['شهرزاد',"'Scheherazade New'"],n:['نسخ',"'Noto Naskh Arabic'"],l:['لطيف',"'Lateef'"]};
           const D={ar:'٠١٢٣٤٥٦٧٨٩',fa:'۰۱۲۳۴۵۶۷۸۹'};
           const BISM='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',DIA=/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
-          let lang=ls.lang||'ar',rec=ls.rec in REC?ls.rec:'ar.alafasy',cur=+ls.page||1,idx=-1,blob=null,A=[],P={},S=[],have=new Set(),busy=false;
+          const SAVED=ls.rec;
+          let P15={},tot15=0,loaded=null,ready=true,JAL=null;
+          let lang=ls.lang||'ar',rec=ls.rec in REC?ls.rec:'ar.alafasy',mode15=ls.m15==='1',cur=+(mode15?ls.page15:ls.page)||1,idx=-1,blob=null,A=[],P={},S=[],have=new Set(),busy=false;
           const audio=new Audio();
+          const PM=()=>mode15?P15:P,pageOf=i=>mode15?A[i].q:A[i].p,NP=()=>mode15?tot15:N;
+          function surahMode(){return REC[rec][1]===0}
+          const surl=n=>JAL.server+String(n).padStart(3,'0')+'.mp3';
+          const urlsOf=n=>surahMode()?(n?(JAL.ok(n)?[surl(n)]:[]):S.filter(x=>JAL.ok(x.n)).map(x=>surl(x.n))):(n?S[n-1].a.map(aurl):A.map(a=>aurl(a.g)));
           const num=n=>String(n).replace(/\d/g,d=>D[lang][d]),t=k=>T[lang][k],short=n=>n.replace(/^\S+\s+/,'');
           const aurl=g=>`https://cdn.islamic.network/quran/audio/${REC[rec][1]}/${rec}/${g}.mp3`;
-          const sz=w=>{const m=w*14/1024;return m<1?num(Math.max(10,Math.round(m*1024/10)*10))+' '+t('kb'):num(m.toFixed(m<10?1:0))+' '+t('mb')};
+          const sz=w=>{const m=w*(surahMode()?8:14)/1024;return m<1?num(Math.max(10,Math.round(m*1024/10)*10))+' '+t('kb'):num(m.toFixed(m<10?1:0))+' '+t('mb')};
           const av=k=>`<span class="av"><b>${REC[k][2]}</b><img src="img/${k}.jpg" alt="" onerror="this.remove()"></span>`;
           function toast(m){const e=$('ts');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2800)}
 
@@ -230,15 +250,16 @@ jobs:
           });
 
           function buildList(){
-            $('sl').innerHTML=S.map((s,i)=>`<li><button class="si" style="--k:${i}" onclick="openSurah(${s.n})"><span class="sn">${num(s.n)}</span><span class="sa">${short(s.name)}</span><span class="sm">${num(s.c)} ${t('ayat')}<br>${t('page')} ${num(s.p)}</span></button></li>`).join('');
+            $('sl').innerHTML=S.map((s,i)=>`<li><button class="si" style="--k:${i}" onclick="openSurah(${s.n})"><span class="sn">${num(s.n)}</span><span class="sa">${short(s.name)}</span><span class="sm">${num(s.c)} ${t('ayat')}<br>${t('page')} ${num(pageOf(s.i0))}</span></button></li>`).join('');
           }
-          function openSurah(n){stop();cur=S[n-1].p;go('read')}
+          function openSurah(n){stop();cur=pageOf(S[n-1].i0);go('read')}
 
           function showPage(p,anim){
-            if(!P[p])return;
-            cur=p;ls.page=p;
+            const pm=PM();
+            if(!pm[p])return;
+            cur=p;ls[mode15?'page15':'page']=p;
             let h='';
-            for(const i of P[p]){
+            for(const i of pm[p]){
               const a=A[i];let x=a.t;
               if(a.n===1&&a.s!==1&&a.s!==9){
                 if(x.replace(DIA,'').startsWith('بسم '))x=x.split(' ').slice(4).join(' ');
@@ -251,9 +272,9 @@ jobs:
             b.classList.remove('fn','fp');
             if(anim){void b.offsetWidth;b.classList.add(anim>0?'fn':'fp')}
             $('pgw').scrollTop=0;
-            $('rt').textContent=`${short(A[P[p][0]].sn)} — ${t('page')} ${num(p)}`;
+            $('rt').textContent=`${short(A[pm[p][0]].sn)} — ${t('page')} ${num(p)}`;
           }
-          function flip(d){const p=Math.min(N,Math.max(1,cur+d));if(p!==cur)showPage(p,d)}
+          function flip(d){const p=Math.min(NP(),Math.max(1,cur+d));if(p!==cur)showPage(p,d)}
           $('pg').onclick=e=>{const el=e.target.closest('.ay');if(el)play(+el.dataset.i)};
           let x0=null;
           $('pgw').ontouchstart=e=>{x0=e.touches[0].clientX};
@@ -265,28 +286,56 @@ jobs:
             if(e){e.classList.add('pl');e.scrollIntoView({block:'center',behavior:'smooth'})}
           }
           async function play(i){
-            idx=i;const a=A[i];
-            if(a.p!==cur)showPage(a.p,a.p>cur?1:-1);
+            idx=i;const a=A[i],pp=pageOf(i);
+            if(pp!==cur)showPage(pp,pp>cur?1:-1);
             mark();
+            if(surahMode())return playSurah(a,i);
+            loaded=null;
             const u=aurl(a.g);let s=u;
             try{const m=await (await caches.open(CN)).match(u);if(m){if(blob)URL.revokeObjectURL(blob);blob=URL.createObjectURL(await m.blob());s=blob}}catch(e){}
             if(idx!==i)return;
             audio.src=s;
             try{await audio.play()}catch(e){}
           }
-          function stop(){idx=-1;if(audio.getAttribute('src')){audio.pause();audio.removeAttribute('src');audio.load()}}
+          function stop(){idx=-1;loaded=null;if(audio.getAttribute('src')){audio.pause();audio.removeAttribute('src');audio.load()}}
           function playBtn(){
             if(!audio.paused)return;
-            if(idx>=0&&audio.getAttribute('src')&&A[idx].p===cur)audio.play();
-            else if(P[cur])play(P[cur][0]);
+            if(idx>=0&&audio.getAttribute('src')&&pageOf(idx)===cur)audio.play();
+            else if(PM()[cur])play(PM()[cur][0]);
           }
           function seek(d){
-            const i=idx>=0?idx+d:P[cur][0];
+            const i=idx>=0?idx+d:PM()[cur][0];
             if(i>=0&&i<A.length)play(i);
           }
           audio.onplay=()=>{$('bp').classList.add('ac');mark()};
           audio.onpause=()=>$('bp').classList.remove('ac');
-          audio.onended=()=>{if(idx+1<A.length)play(idx+1)};
+          audio.onended=()=>{
+            if(surahMode()){const sn=A[idx].s;if(sn<114)play(S[sn].i0)}
+            else if(idx+1<A.length)play(idx+1);
+          };
+          async function playSurah(a,i){
+            if(!JAL.ok(a.s)){toast(t('noaud'));return}
+            const u=surl(a.s);
+            if(loaded===u&&audio.getAttribute('src')){
+              if(audio.duration)audio.currentTime=a.f*audio.duration;
+              try{await audio.play()}catch(e){}
+              return;
+            }
+            let src=u;
+            try{const m=await (await caches.open(CN)).match(u);if(m){if(blob)URL.revokeObjectURL(blob);blob=URL.createObjectURL(await m.blob());src=blob}}catch(e){}
+            if(idx!==i)return;
+            loaded=u;ready=false;audio.src=src;
+            try{await audio.play()}catch(e){}
+          }
+          audio.onloadedmetadata=()=>{if(surahMode()&&idx>=0&&audio.duration)audio.currentTime=A[idx].f*audio.duration;ready=true};
+          audio.ontimeupdate=()=>{
+            if(!surahMode()||!ready||idx<0||!audio.duration||audio.paused)return;
+            const f=audio.currentTime/audio.duration,s=S[A[idx].s-1],end=s.i0+s.c-1;
+            let j=idx;
+            while(j<end&&A[j+1].f<=f)j++;
+            while(j>s.i0&&A[j].f>f)j--;
+            if(j!==idx){idx=j;const pp=pageOf(j);if(pp!==cur)showPage(pp,pp>cur?1:-1);mark()}
+          };
           audio.onerror=()=>{if(audio.getAttribute('src'))toast(t('noaud'))};
 
           function sheet(o){
@@ -307,7 +356,10 @@ jobs:
           }
           function paintRow(n){
             const b=$('b'+n);if(!b)return;
-            const ok=S[n-1].a.every(g=>have.has(aurl(g)));
+            const L=urlsOf(n);
+            if(!L.length){b.textContent='—';b.disabled=true;$('st'+n).textContent='';return}
+            b.disabled=false;
+            const ok=L.every(u=>have.has(u));
             b.textContent=ok?'🗑':'⬇';$('st'+n).textContent=ok?'✓':'';
           }
           function paintAll(){S.forEach(s=>paintRow(s.n))}
@@ -319,17 +371,17 @@ jobs:
           }
           async function dlOne(n){
             if(busy)return toast(t('busy'));
-            const L=n?S[n-1].a:A.map(a=>a.g);
-            if(n&&L.every(g=>have.has(aurl(g)))){
-              try{const c=await caches.open(CN);for(const g of L){await c.delete(aurl(g));have.delete(aurl(g))}}catch(e){}
+            const L=urlsOf(n);if(!L.length)return;
+            if(n&&L.every(u=>have.has(u))){
+              try{const c=await caches.open(CN);for(const u of L){await c.delete(u);have.delete(u)}}catch(e){}
               return paintRow(n);
             }
             busy=true;let k=0;
+            const e0=n?$('b'+n):$('dm');if(e0)e0.textContent='…';
             try{
               const c=await caches.open(CN);
               for(let i=0;i<L.length;i+=4){
-                await Promise.all(L.slice(i,i+4).map(async g=>{
-                  const u=aurl(g);
+                await Promise.all(L.slice(i,i+4).map(async u=>{
                   if(!(await c.match(u))){const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)}
                   have.add(u);k++;
                   const e=n?$('b'+n):$('dm');
@@ -354,6 +406,13 @@ jobs:
           function setFs(v){R.style.setProperty('--fs',v+'rem');ls.fs=v;$('fs').value=v}
           function setFont(k){ls.ff=k;R.style.setProperty('--ff',FONTS[k][1]+",'Amiri Quran','Traditional Arabic',serif");$('ff').value=k}
 
+          $('m15').checked=mode15;
+          $('m15').onchange=e=>{
+            const pm=PM()[cur],i=idx>=0?idx:(pm?pm[0]:0);
+            mode15=e.target.checked;ls.m15=mode15?'1':'0';
+            if(A.length){cur=pageOf(i);ls[mode15?'page15':'page']=cur}
+            buildList();
+          };
           $('lang').onchange=e=>{lang=e.target.value;ls.lang=lang;apply()};
           $('dk').onchange=e=>theme(e.target.checked);
           $('fs').oninput=e=>setFs(e.target.value);
@@ -367,16 +426,31 @@ jobs:
           (async()=>{
             try{
               const ss=(await (await fetch('quran.json')).json()).data.surahs;
+              let qn=0;
               ss.forEach(s=>{
-                const o={n:s.number,name:s.name,c:s.ayahs.length,p:s.ayahs[0].page,a:[],w:0};S.push(o);
+                const base=(s.number!==1&&s.number!==9)?4:0,q0=qn+1;qn+=Math.ceil(s.ayahs.length/15);
+                const o={n:s.number,name:s.name,c:s.ayahs.length,i0:A.length,a:[],w:0};S.push(o);
                 s.ayahs.forEach(a=>{
-                  const i=A.push({g:a.number,s:s.number,n:a.numberInSurah,t:a.text,p:a.page,sn:s.name})-1;
-                  (P[a.page]=P[a.page]||[]).push(i);
-                  o.a.push(a.number);o.w+=a.text.split(' ').length-(a.numberInSurah===1&&s.number!==1&&s.number!==9?4:0);
+                  const wc=a.text.split(' ').length-(a.numberInSurah===1?base:0),q=q0+Math.floor((a.numberInSurah-1)/15);
+                  const i=A.push({g:a.number,s:s.number,n:a.numberInSurah,t:a.text,p:a.page,q,sn:s.name,wc,f:0})-1;
+                  (P[a.page]=P[a.page]||[]).push(i);(P15[q]=P15[q]||[]).push(i);
+                  o.a.push(a.number);o.w+=wc;
                 });
+                let c=base;
+                for(let k=o.i0;k<A.length;k++){A[k].f=k===o.i0?0:c/(o.w+base);c+=A[k].wc}
               });
+              tot15=qn;
             }catch(e){}
-            apply();route();
+            try{
+              const j=await (await fetch('jaleel.json')).json();
+              if(j.server){
+                const set=j.list?new Set(String(j.list).split(',').map(Number)):null;
+                JAL={server:j.server.endsWith('/')?j.server:j.server+'/',ok:n=>!set||set.has(n)};
+                REC['x.jaleel']=['خالد الجليل',0,'خ'];
+                if(SAVED==='x.jaleel')rec='x.jaleel';
+              }
+            }catch(e){}
+            setRec(rec);apply();route();
           })();
           </script>
           </body>
@@ -394,6 +468,9 @@ jobs:
       - name: Download reciter photos
         continue-on-error: true
         run: node fetch-img.js
+      - name: Find Khalid Al-Jalil recitation
+        continue-on-error: true
+        run: node fetch-jaleel.js
       - run: npm install
       - run: npx cap add android
       - name: Fixed signing key and version
